@@ -45,7 +45,7 @@ class InventorySetting(Base):
         nullable=False,
     )
 
-    # SKU & tracking policies
+    # SKU, barcode & tracking policies
     auto_generate_sku = Column(
         Boolean,
         default=True,
@@ -56,6 +56,18 @@ class InventorySetting(Base):
         String(16),
         default="SKU-",
         server_default=text("'SKU-'"),
+        nullable=False,
+    )
+    auto_generate_barcode = Column(
+        Boolean,
+        default=False,
+        server_default=text("false"),
+        nullable=False,
+    )
+    barcode_prefix = Column(
+        String(16),
+        default="BC-",
+        server_default=text("'BC-'"),
         nullable=False,
     )
     require_batch_tracking = Column(

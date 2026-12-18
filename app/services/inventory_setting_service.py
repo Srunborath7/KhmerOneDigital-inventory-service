@@ -104,6 +104,13 @@ class InventorySettingService(
                 "sku_prefix is required when auto_generate_sku is True."
             )
 
+        auto_barcode = data.get("auto_generate_barcode", setting.auto_generate_barcode)
+        barcode_prefix = data.get("barcode_prefix", setting.barcode_prefix)
+        if auto_barcode and not str(barcode_prefix or "").strip():
+            raise BadRequestException(
+                "barcode_prefix is required when auto_generate_barcode is True."
+            )
+
         return await self.repo.update(setting, data)
 
     async def delete_setting(self, setting_id: UUID) -> None:
