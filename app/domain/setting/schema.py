@@ -17,6 +17,8 @@ class InventorySettingCreateRequest(BaseModel):
     low_stock_alert_enabled: bool = True
     auto_generate_sku: bool = True
     sku_prefix: str = Field(default="SKU-", min_length=1, max_length=16)
+    auto_generate_barcode: bool = False
+    barcode_prefix: str = Field(default="BC-", min_length=1, max_length=16)
     require_batch_tracking: bool = False
     require_expiry_date: bool = False
     require_serial_number: bool = False
@@ -29,6 +31,10 @@ class InventorySettingCreateRequest(BaseModel):
     def validate_policies(self) -> "InventorySettingCreateRequest":
         if self.auto_generate_sku and not self.sku_prefix.strip():
             raise ValueError("sku_prefix is required when auto_generate_sku is True.")
+        if self.auto_generate_barcode and not self.barcode_prefix.strip():
+            raise ValueError(
+                "barcode_prefix is required when auto_generate_barcode is True."
+            )
         return self
 
 
@@ -42,6 +48,8 @@ class InventorySettingUpdateRequest(BaseModel):
     low_stock_alert_enabled: bool | None = None
     auto_generate_sku: bool | None = None
     sku_prefix: str | None = Field(default=None, min_length=1, max_length=16)
+    auto_generate_barcode: bool | None = None
+    barcode_prefix: str | None = Field(default=None, min_length=1, max_length=16)
     require_batch_tracking: bool | None = None
     require_expiry_date: bool | None = None
     require_serial_number: bool | None = None
@@ -64,6 +72,8 @@ class InventorySettingResponse(BaseModel):
     low_stock_alert_enabled: bool
     auto_generate_sku: bool
     sku_prefix: str
+    auto_generate_barcode: bool
+    barcode_prefix: str
     require_batch_tracking: bool
     require_expiry_date: bool
     require_serial_number: bool

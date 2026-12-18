@@ -65,6 +65,18 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.Column(
+            "auto_generate_barcode",
+            sa.Boolean(),
+            server_default=sa.text("false"),
+            nullable=False,
+        ),
+        sa.Column(
+            "barcode_prefix",
+            sa.String(length=16),
+            server_default=sa.text("'BC-'"),
+            nullable=False,
+        ),
+        sa.Column(
             "require_batch_tracking",
             sa.Boolean(),
             server_default=sa.text("false"),
