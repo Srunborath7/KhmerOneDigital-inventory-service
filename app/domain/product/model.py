@@ -42,6 +42,7 @@ class Product(Base):
         nullable=True,
         index=True,
     )
+    branch_id = Column(UUID(as_uuid=True), nullable=True, index=True)
 
     cost_price = Column(
         Numeric(14, 2),
