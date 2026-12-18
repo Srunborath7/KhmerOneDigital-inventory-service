@@ -38,6 +38,7 @@ class ProductCreateRequest(BaseModel):
     image_url: str | None = Field(default=None, max_length=500)
     category_id: UUID | None = None
     unit_id: UUID | None = None
+    branch_id: UUID | None = None
     cost_price: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=14, decimal_places=2)
     sale_price: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=14, decimal_places=2)
     low_stock_threshold: int | None = Field(default=None, ge=0, le=100000)
@@ -58,6 +59,7 @@ class ProductUpdateRequest(BaseModel):
     image_url: str | None = Field(default=None, max_length=500)
     category_id: UUID | None = None
     unit_id: UUID | None = None
+    branch_id: UUID | None = None
     cost_price: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
     sale_price: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
     low_stock_threshold: int | None = Field(default=None, ge=0, le=100000)
@@ -83,6 +85,7 @@ class ProductResponse(BaseModel):
     category: CategorySummary | None = None
     unit_id: UUID | None = None
     unit: UnitSummary | None = None
+    branch_id: UUID | None = None
     cost_price: Decimal
     sale_price: Decimal
     low_stock_threshold: int | None = None

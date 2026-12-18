@@ -53,6 +53,7 @@ class ProductService(BaseService[Product, ProductRepository]):
         limit: int = 100,
         category_id: UUID | None = None,
         unit_id: UUID | None = None,
+        branch_id: UUID | None = None,
         product_type: str | None = None,
         is_active: bool | None = None,
         search: str | None = None,
@@ -63,6 +64,7 @@ class ProductService(BaseService[Product, ProductRepository]):
             limit=limit,
             category_id=category_id,
             unit_id=unit_id,
+            branch_id=branch_id,
             product_type=product_type,
             is_active=is_active,
             search=search,
@@ -81,7 +83,10 @@ class ProductService(BaseService[Product, ProductRepository]):
         )
 
         setting = (
-            await self.setting_repo.get_effective(company_code=company_code)
+            await self.setting_repo.get_effective(
+                company_code=company_code,
+                branch_id=payload.branch_id,
+            )
             if self.setting_repo is not None
             else None
         )

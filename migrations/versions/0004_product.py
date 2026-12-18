@@ -40,6 +40,7 @@ def upgrade() -> None:
         sa.Column("image_url", sa.String(length=500), nullable=True),
         sa.Column("category_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("unit_id", postgresql.UUID(as_uuid=True), nullable=True),
+        sa.Column("branch_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column(
             "cost_price",
             sa.Numeric(precision=14, scale=2),
@@ -103,6 +104,7 @@ def upgrade() -> None:
     op.create_index("ix_products_name", "products", ["name"], unique=False)
     op.create_index("ix_products_category_id", "products", ["category_id"], unique=False)
     op.create_index("ix_products_unit_id", "products", ["unit_id"], unique=False)
+    op.create_index("ix_products_branch_id", "products", ["branch_id"], unique=False)
     op.create_index("ix_products_create_by", "products", ["create_by"], unique=False)
     op.create_index("ix_products_company_code", "products", ["company_code"], unique=False)
 
@@ -110,6 +112,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_index("ix_products_company_code", table_name="products")
     op.drop_index("ix_products_create_by", table_name="products")
+    op.drop_index("ix_products_branch_id", table_name="products")
     op.drop_index("ix_products_unit_id", table_name="products")
     op.drop_index("ix_products_category_id", table_name="products")
     op.drop_index("ix_products_name", table_name="products")
