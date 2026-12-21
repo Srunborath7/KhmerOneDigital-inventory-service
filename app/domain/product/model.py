@@ -76,3 +76,4 @@ class Product(Base):
 
     category = relationship("Category", lazy="selectin")
     unit = relationship("Unit", lazy="selectin")
+    variants = relationship("ProductVariant", back_populates="product", lazy="selectin")
