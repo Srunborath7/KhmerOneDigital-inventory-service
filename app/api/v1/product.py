@@ -1,6 +1,7 @@
-from uuid import UUID
+from pathlib import Path
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -21,6 +22,15 @@ from app.services.product_service import ProductService
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
+ALLOWED_IMAGE_TYPES = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+}
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+PRODUCT_UPLOAD_DIR = Path("uploads/products")
+
 
 def get_product_service(db: AsyncSession = Depends(get_db)) -> ProductService:
     return ProductService(
@@ -28,6 +38,48 @@ def get_product_service(db: AsyncSession = Depends(get_db)) -> ProductService:
         category_repo=CategoryRepository(db),
         unit_repo=UnitRepository(db),
         setting_repo=InventorySettingRepository(db),
+    )
+
+
+@router.post(
+    "/upload-image",
+    response_model=ApiResponse[dict[str, str]],
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_permission("product.create"))],
+)
+async def upload_product_image(
+    request: Request,
+    file: UploadFile = File(...),
+) -> ApiResponse[dict[str, str]]:
+    """Upload a product image and return its public URL."""
+    content_type = (file.content_type or "").lower()
+    ext = ALLOWED_IMAGE_TYPES.get(content_type)
+    if not ext:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported image format. Allowed: JPG, PNG, WEBP, GIF.",
+        )
+
+    content = await file.read()
+    if not content:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file is empty.",
+        )
+    if len(content) > MAX_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Image must be 5 MB or smaller.",
+        )
+
+    PRODUCT_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid4().hex}{ext}"
+    (PRODUCT_UPLOAD_DIR / filename).write_bytes(content)
+
+    base = str(request.base_url).rstrip("/")
+    return success_response(
+        data={"url": f"{base}/uploads/products/{filename}"},
+        message="Product image uploaded successfully.",
     )
 
 
