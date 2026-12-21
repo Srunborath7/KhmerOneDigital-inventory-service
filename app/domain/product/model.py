@@ -29,6 +29,7 @@ class Product(Base):
         nullable=False,
     )
     image_url = Column(String(500), nullable=True)
+    made_in_country = Column(String(100), nullable=True)
 
     category_id = Column(
         UUID(as_uuid=True),
@@ -42,7 +43,6 @@ class Product(Base):
         nullable=True,
         index=True,
     )
-    branch_id = Column(UUID(as_uuid=True), nullable=True, index=True)
 
     cost_price = Column(
         Numeric(14, 2),

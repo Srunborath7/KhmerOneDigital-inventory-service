@@ -5,6 +5,7 @@ from app.domain.category.model import Category
 from app.domain.product.model import Product
 from app.domain.product_variant.model import ProductVariant
 from app.domain.setting.model import InventorySetting
+from app.domain.stock.model import Stock
 from app.domain.unit.model import Unit
 
 __all__ = [
@@ -13,5 +14,6 @@ __all__ = [
     "InventorySetting",
     "Product",
     "ProductVariant",
+    "Stock",
     "Unit",
 ]

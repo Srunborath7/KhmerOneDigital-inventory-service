@@ -52,7 +52,6 @@ class ProductRepository(BaseRepository[Product]):
         limit: int = 100,
         category_id: UUID | None = None,
         unit_id: UUID | None = None,
-        branch_id: UUID | None = None,
         product_type: str | None = None,
         is_active: bool | None = None,
         search: str | None = None,
@@ -63,8 +62,6 @@ class ProductRepository(BaseRepository[Product]):
             stmt = stmt.where(Product.category_id == category_id)
         if unit_id is not None:
             stmt = stmt.where(Product.unit_id == unit_id)
-        if branch_id is not None:
-            stmt = stmt.where(Product.branch_id == branch_id)
         if product_type is not None:
             stmt = stmt.where(Product.product_type == product_type)
         if is_active is not None:
