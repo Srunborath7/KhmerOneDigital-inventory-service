@@ -50,25 +50,3 @@ class CategoryRepository(BaseRepository[Category]):
         category.deleted_at = datetime.now(timezone.utc)
         category.is_active = False
         await self.db.commit()
-
-
-    async def list_active(
-        self,
-        skip: int = 0,
-        limit: int = 100,
-        is_active: bool | None = None,
-        company_code: str | None = None,
-    ) -> list[Category]:
-        stmt = select(Category).where(Category.deleted_at.is_(None))
-        if is_active is not None:
-            stmt = stmt.where(Category.is_active.is_(is_active))
-        if company_code is not None:
-            stmt = stmt.where(Category.company_code == company_code)
-        stmt = stmt.order_by(Category.name.asc()).offset(skip).limit(limit)
-        result = await self.db.execute(stmt)
-        return list(result.scalars().all())
-
-    async def soft_delete(self, category: Category) -> None:
-        category.deleted_at = datetime.now(timezone.utc)
-        category.is_active = False
-        await self.db.commit()
