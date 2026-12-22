@@ -38,7 +38,6 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.Column("image_url", sa.String(length=500), nullable=True),
-        sa.Column("made_in_country", sa.String(length=100), nullable=True),
         sa.Column("category_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("unit_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column(
