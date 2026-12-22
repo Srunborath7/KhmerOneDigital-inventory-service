@@ -36,7 +36,6 @@ class ProductCreateRequest(BaseModel):
     description: str | None = Field(default=None, max_length=500)
     product_type: ProductType = "storable"
     image_url: str | None = Field(default=None, max_length=500)
-    made_in_country: str | None = Field(default=None, max_length=100)
     category_id: UUID | None = None
     unit_id: UUID | None = None
     cost_price: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=14, decimal_places=2)
@@ -57,7 +56,6 @@ class ProductUpdateRequest(BaseModel):
     description: str | None = Field(default=None, max_length=500)
     product_type: ProductType | None = None
     image_url: str | None = Field(default=None, max_length=500)
-    made_in_country: str | None = Field(default=None, max_length=100)
     category_id: UUID | None = None
     unit_id: UUID | None = None
     cost_price: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
@@ -81,7 +79,6 @@ class ProductResponse(BaseModel):
     description: str | None = None
     product_type: str
     image_url: str | None = None
-    made_in_country: str | None = None
     category_id: UUID | None = None
     category: CategorySummary | None = None
     unit_id: UUID | None = None

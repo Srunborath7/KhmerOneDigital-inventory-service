@@ -29,7 +29,6 @@ class Product(Base):
         nullable=False,
     )
     image_url = Column(String(500), nullable=True)
-    made_in_country = Column(String(100), nullable=True)
 
     category_id = Column(
         UUID(as_uuid=True),
@@ -77,3 +76,9 @@ class Product(Base):
     category = relationship("Category", lazy="selectin")
     unit = relationship("Unit", lazy="selectin")
     variants = relationship("ProductVariant", back_populates="product", lazy="selectin")
+    detail = relationship(
+        "ProductDetail",
+        back_populates="product",
+        uselist=False,
+        lazy="selectin",
+    )
