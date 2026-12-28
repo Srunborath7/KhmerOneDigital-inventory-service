@@ -1,0 +1,21 @@
+services:
+  api:
+    ports:
+      - "8008:8000"
+
+    networks:
+      - khmeronedigital-net
+
+    volumes:
+      - .:/app
+      - inventory_uploads:/app/uploads
+
+    read_only: false
+
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+networks:
+  khmeronedigital-net:
+    external: true
