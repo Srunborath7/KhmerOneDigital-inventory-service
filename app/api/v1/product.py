@@ -1,12 +1,12 @@
-from pathlib import Path
-from uuid import UUID, uuid4
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.response import ApiResponse, success_response
-from app.core.security import TokenPayload, require_permission
+from app.core.security import require_permission
+from app.core.storage_client import download_file_from_storage, upload_file_to_storage
 from app.domain.product.schema import (
     ProductCreateRequest,
     ProductResponse,
@@ -29,7 +29,6 @@ ALLOWED_IMAGE_TYPES = {
     "image/gif": ".gif",
 }
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
-PRODUCT_UPLOAD_DIR = Path("uploads/products")
 
 
 def get_product_service(db: AsyncSession = Depends(get_db)) -> ProductService:
@@ -50,8 +49,9 @@ def get_product_service(db: AsyncSession = Depends(get_db)) -> ProductService:
 async def upload_product_image(
     request: Request,
     file: UploadFile = File(...),
+    company_code: str | None = Depends(get_company_code),
 ) -> ApiResponse[dict[str, str]]:
-    """Upload a product image and return its public URL."""
+    """Upload a product image to storage-service and return its public URL."""
     content_type = (file.content_type or "").lower()
     ext = ALLOWED_IMAGE_TYPES.get(content_type)
     if not ext:
@@ -72,14 +72,34 @@ async def upload_product_image(
             detail="Image must be 5 MB or smaller.",
         )
 
-    PRODUCT_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    filename = f"{uuid4().hex}{ext}"
-    (PRODUCT_UPLOAD_DIR / filename).write_bytes(content)
+    resolved_company_code = company_code or "default"
+    filename = file.filename or f"product{ext}"
+    file_id = await upload_file_to_storage(
+        company_code=resolved_company_code,
+        filename=filename,
+        content=content,
+        content_type=content_type,
+        category="product",
+    )
 
     base = str(request.base_url).rstrip("/")
     return success_response(
-        data={"url": f"{base}/uploads/products/{filename}"},
+        data={"url": f"{base}/api/v1/products/images/{resolved_company_code}/{file_id}"},
         message="Product image uploaded successfully.",
+    )
+
+
+@router.get("/images/{company_code}/{file_id}")
+async def get_product_image(company_code: str, file_id: int) -> Response:
+    """Serve a product image stored in KhmerOneDigital-storage-service."""
+    content, media_type = await download_file_from_storage(
+        file_id=file_id,
+        company_code=company_code,
+    )
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={"Cache-Control": "public, max-age=86400"},
     )
 
 

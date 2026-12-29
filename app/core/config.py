@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/postgres"
     AUTH_SERVICE_URL: str = "http://127.0.0.1:8010"
     CORE_SERVICE_URL: str = "http://127.0.0.1:8011"
+    STORAGE_SERVICE_URL: str = "http://khmeronedigital-storage-service:8000"
+    INTERNAL_API_KEY: str = "change-me-internal-api-key"
 
     JWT_SECRET_KEY: str = "change-me-in-production-use-a-long-random-secret"
     JWT_ALGORITHM: str = "HS256"
